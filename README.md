@@ -1,88 +1,67 @@
-# Infrastructure Analytics & EVM Project Intelligence
+# Construction Predictive Analytics
 
-**End-to-end analytics pipeline** on 1,300 construction tasks across a **$64.4M portfolio** — detecting optimism bias, forecasting schedules with ML, and delivering insights through SQLite, Excel, and Power BI.
+A practice project on 1,300 planned construction tasks with a combined material cost of $64.4M. It compares planned and simulated durations by risk level, then tries to forecast how long tasks will take.
 
----
+> **Correction, December 2026:** earlier versions of this README reported a 60.1-day optimism bias, a forecast error of 29.79 days and a 50% improvement on a naive forecast. Those figures were wrong. The notebook still contains the original model code, and a corrected version is in progress.
 
-## 🔍 Project Overview
+## The data
 
-This project rebuilds an infrastructure analytics pipeline using four tools across three stages:
+The dataset holds planned values only, so the notebook simulates what happened. Each planned duration is multiplied by a risk factor (Low 1.1, Medium 1.3, High 1.6) and a random variation of up to 15% either way. Planned costs are multiplied by a random value between 0.9 and 1.3.
 
-- **Python** — EVM metric calculation, optimism bias detection, Random Forest forecasting
-- **SQLite** — Database storage with 5 SQL queries and an EVM dashboard view
-- **Excel** — Manual SPI, CPI, nested IF, and optimism bias formulas
-- **Power BI** — Interactive dashboard with risk distribution, SPI vs CPI scatter plot, and task table
+The results show how the method works. They are not evidence about real projects.
 
----
+## Results
 
-## 📊 Key Findings
+| Risk level | Average planned | Average simulated actual | Gap |
+|---|---|---|---|
+| High | 43.9 days | 69.6 days | 25.7 days |
+| Medium | 43.1 days | 56.1 days | 13.0 days |
+| Low | 43.5 days | 47.5 days | 4.0 days |
+| **All tasks** | **43.4 days** | **54.5 days** | **11.1 days** |
 
-| Finding | Value |
+The gap widens with risk because the simulation was set up that way.
+
+## What went wrong with the forecast
+
+The model was meant to use planned duration and planned cost. The code picked columns by position (`iloc[:, [3, 4]]`), which returned **equipment units** and cost instead.
+
+| Method | Average error (MAE) |
 |---|---|
-| Total portfolio | 1,300 tasks / $64.4M |
-| Optimism bias detected | 60.1 days / ~44% underestimate |
-| High risk task bias | +60% overrun |
-| Random Forest MAE | 29.79 days |
-| Improvement over baseline | 50% better than naive forecast |
-| Critical tasks (SPI < 0.8) | ~263 tasks (20%) |
+| Original model, wrong column | 31.7 days |
+| Guessing the average duration | 30.1 days |
+| Using the plan unchanged | 12.2 days |
+| Random Forest, correct columns | 8.7 days |
+| Planned duration × a correction factor per risk level | 4.3 days |
 
----
+All five were tested on the same 260 held-back tasks. The correction factors do best because they match how the data was simulated, so real records would be a much harder test.
 
-## 🛠️ Tools & Pipeline
-### Stage 1 — Python
-- Loaded 1,300-row construction dataset
-- Simulated Actual Duration using domain-driven risk multipliers (Low=1.1x, Medium=1.3x, High=1.6x)
-- Calculated SPI and CPI for every task
-- Detected 60.1-day optimism bias across the portfolio
-- Trained Random Forest Regressor achieving MAE of 29.79 days
+## Schedule status
 
-### Stage 2 — SQLite
-- Created `construction_tasks` table with schema validation
-- Wrote 5 SQL queries: inspection, risk aggregation, average duration, SPI via CASE WHEN, traffic light flagging
-- Built `evm_dashboard` VIEW combining all EVM calculations
+Status uses planned ÷ actual duration, labelled SPI in the notebook.
 
-### Stage 3 — Excel
-- Built SPI formula: `=C2/D2`
-- Built CPI formula: `=E2/F2`
-- Built status logic: `=IF(G2>=1,"Healthy",IF(G2>=0.8,"Stakeholder Alert","Critical"))`
-- Calculated optimism bias: 44.8% underestimate across sample tasks
+| Status | Ratio | Tasks |
+|---|---|---|
+| Critical | Below 0.8 | 530 |
+| Stakeholder Alert | 0.8 to below 1.0 | 620 |
+| Healthy | 1.0 or above | 150 |
 
-### Stage 4 — Power BI
-- Connected to SQLite export (evm_clean.csv)
-- Built 4 visuals: Risk Distribution bar chart, SPI vs CPI scatter plot, Task table, Count card
-- Cross-filtering enabled across all visuals
+This is a simple ratio for finished tasks. True SPI is earned value ÷ planned value at a status date.
 
----
+## Other tools
 
-## 📁 Repository Structure
----
+I also worked through the analysis in SQLite, Excel and Power BI. Those files are not in this repository yet.
 
-## 🚀 How to Run
+## Running it
 
 ```bash
 git clone https://github.com/Kennyg-w/construction-predictive-analytics.git
 cd construction-predictive-analytics
-pip install -r requirements.txt
+pip install pandas numpy matplotlib seaborn scikit-learn jupyter
 jupyter notebook notebooks/exploration.ipynb
 ```
 
----
+## Author
 
-## 📋 EVM Reference
+Kenesuo Wolowolo, MSc Data Science (Commendation), MSc Project Management, BEng Mechanical/Offshore Engineering
 
-| Metric | Formula | Value = 1.0 | Value < 1.0 |
-|---|---|---|---|
-| SPI | Planned Days / Actual Days | On schedule | Behind schedule |
-| CPI | Planned Cost / Actual Cost | On budget | Over budget |
-
-**Status thresholds:**
-- 🔴 Critical: SPI < 0.8 — escalate immediately
-- 🟡 Stakeholder Alert: SPI 0.8–1.0 — monitor closely
-- 🟢 Healthy: SPI ≥ 1.0 — normal tracking
-
----
-
-**Author:** Kenesuo Wolowolo
-**Qualifications:** MSc Data Science (Commendation) | MSc Project | Management BEng Mechanical/Offshore Engineering | 
-**LinkedIn:** [linkedin.com/in/kenwolo](https://linkedin.com/in/kenwolo)
-**GitHub:** [github.com/Kennyg-w](https://github.com/Kennyg-w)
+[LinkedIn](https://linkedin.com/in/kenwolo) · [GitHub](https://github.com/Kennyg-w)
