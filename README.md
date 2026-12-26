@@ -2,7 +2,7 @@
 
 A practice project on 1,300 planned construction tasks with a combined material cost of $64.4M. It compares planned and simulated durations by risk level, then tries to forecast how long tasks will take.
 
-> **Correction, December 2026:** earlier versions of this README reported a 60.1-day optimism bias, a forecast error of 29.79 days and a 50% improvement on a naive forecast. Those figures were wrong. The notebook still contains the original model code, and a corrected version is in progress.
+> **Correction, December 2026:** earlier versions of this README reported a 60.1-day optimism bias, a forecast error of 29.79 days and a 50% improvement on a naive forecast. Those figures were wrong. The notebook has now been corrected.
 
 ## The data
 
@@ -23,7 +23,7 @@ The gap widens with risk because the simulation was set up that way.
 
 ## What went wrong with the forecast
 
-The model was meant to use planned duration and planned cost. The code picked columns by position (`iloc[:, [3, 4]]`), which returned **equipment units** and cost instead.
+The model was meant to use planned duration and planned cost. The original code picked columns by position (`iloc[:, [3, 4]]`), which returned **equipment units** and cost instead.
 
 | Method | Average error (MAE) |
 |---|---|
